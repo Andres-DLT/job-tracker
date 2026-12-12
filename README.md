@@ -4,6 +4,8 @@ Aplicación full-stack para organizar una búsqueda de empleo. Registras cada po
 
 **Stack:** Next.js 16 (App Router, Server Actions) · PostgreSQL + Drizzle ORM · Resend · Tailwind CSS 4 · Vercel
 
+**Demo:** https://job-tracker-gilt-chi.vercel.app
+
 ![Resumen](docs/dashboard.png)
 
 ## Funcionalidades
