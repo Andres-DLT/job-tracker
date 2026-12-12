@@ -107,6 +107,8 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
    | `APP_URL` | URL pública, p. ej. `https://job-tracker.vercel.app` |
    | `APP_TIMEZONE` | Zona horaria IANA, p. ej. `Europe/Madrid` o `America/Mexico_City` |
 
+   Para una demo bastan `DATABASE_URL`, `APP_URL` y `APP_TIMEZONE`. Sin `RESEND_API_KEY` y `CRON_SECRET` la app funciona igual, pero el cron responde con error y no se envían recordatorios.
+
 4. **Deploy.** Vercel ejecuta `vercel-build`, que aplica las migraciones (`drizzle-kit migrate`) antes de `next build`. El cron de `vercel.json` llama a `/api/cron/reminders` cada día a las 14:00 UTC, y Vercel envía `CRON_SECRET` automáticamente en la cabecera `Authorization`.
 
 > En el plan Hobby, Vercel permite crons diarios, así que los recordatorios funcionan por día, no por hora. Con el plan Pro puedes aumentar la frecuencia en `vercel.json` sin cambiar código.
