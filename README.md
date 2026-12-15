@@ -88,6 +88,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` / `npm start` | Build y servidor de producción |
 | `npm run lint` / `npm run typecheck` | ESLint y TypeScript |
+| `npm test` | Pruebas de validación y fechas; con `DATABASE_URL` también las del límite de intentos |
 | `npm run db:generate` | Genera una migración a partir de `src/lib/db/schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones pendientes |
 | `npm run db:studio` | Explorador visual de la base de datos |
@@ -104,7 +105,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
    | `RESEND_API_KEY` | API key de Resend |
    | `EMAIL_FROM` | `Job Tracker <recordatorios@tudominio.com>` |
    | `CRON_SECRET` | Un secreto aleatorio (`openssl rand -hex 32`) |
-   | `APP_URL` | URL pública, p. ej. `https://job-tracker.vercel.app` |
+   | `APP_URL` | URL pública, p. ej. `https://tu-app.vercel.app` |
    | `APP_TIMEZONE` | Zona horaria IANA, p. ej. `Europe/Madrid` o `America/Mexico_City` |
 
    Para una demo bastan `DATABASE_URL`, `APP_URL` y `APP_TIMEZONE`. Sin `RESEND_API_KEY` y `CRON_SECRET` la app funciona igual, pero el cron responde con error y no se envían recordatorios.
@@ -113,9 +114,19 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
 
 > En el plan Hobby, Vercel permite crons diarios, así que los recordatorios funcionan por día, no por hora. Con el plan Pro puedes aumentar la frecuencia en `vercel.json` sin cambiar código.
 
+## Seguridad
+
+- Contraseñas con bcrypt (12 rondas) y comparación contra un hash ficticio cuando el email no existe, para no revelar qué cuentas hay.
+- Sesiones en base de datos: la cookie lleva un token aleatorio y la tabla guarda solo su SHA-256.
+- Límite de intentos guardado en PostgreSQL, así funciona con varias instancias: 10 accesos por email y 30 por IP cada 15 minutos, y 5 registros por IP.
+- Cabeceras de seguridad (HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) desde `next.config.ts`.
+
 ## Posibles mejoras
 
 - Recuperación de contraseña y verificación de email (también con Resend).
-- Límite de intentos en el login.
 - Tests end-to-end con Playwright en CI.
 - Importar ofertas desde una URL o exportar a CSV.
+
+## Licencia
+
+MIT © 2026 Andres De La Torre F. Consulta [LICENSE](LICENSE).

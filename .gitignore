@@ -40,3 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Archivos de agentes que algunas herramientas generan en desarrollo
+AGENTS.md
+CLAUDE.md

@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "vercel-build": "drizzle-kit migrate && next build"
+    "vercel-build": "drizzle-kit migrate && next build",
+    "test": "node --conditions=react-server --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -41,5 +42,7 @@
   "description": "Rastreador de postulaciones de empleo: Next.js + PostgreSQL + Resend",
   "engines": {
     "node": ">=22"
-  }
+  },
+  "author": "Andres De La Torre F.",
+  "license": "MIT"
 }

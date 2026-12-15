@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { DUMMY_HASH, hashPassword, verifyPassword } from "@/lib/auth/password";
+import { AUTH_LIMITS, clientIp, consume, reset, tooManyAttempts } from "@/lib/auth/rate-limit";
 import { createSession, deleteCurrentSession } from "@/lib/auth/session";
 import { formValues, loginSchema, registerSchema, type FormState } from "@/lib/validation";
 
@@ -20,6 +21,9 @@ export async function register(_prev: FormState | undefined, formData: FormData)
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
+
+  const byIp = await consume(`register:ip:${await clientIp()}`, AUTH_LIMITS.registerPerIp);
+  if (!byIp.allowed) return { message: tooManyAttempts(byIp.retryAfterSec), values };
 
   const { name, email, password } = parsed.data;
   let userId: string;
@@ -47,6 +51,14 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
+  const emailKey = `login:email:${parsed.data.email}`;
+  const [byIp, byEmail] = [
+    await consume(`login:ip:${await clientIp()}`, AUTH_LIMITS.loginPerIp),
+    await consume(emailKey, AUTH_LIMITS.loginPerEmail),
+  ];
+  const blocked = [byIp, byEmail].find((r) => !r.allowed);
+  if (blocked) return { message: tooManyAttempts(blocked.retryAfterSec), values };
+
   const [user] = await db
     .select({ id: users.id, passwordHash: users.passwordHash })
     .from(users)
@@ -59,6 +71,7 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
     return { message: "Email o contraseña incorrectos", values };
   }
 
+  await reset(emailKey);
   await createSession(user.id);
   redirect("/dashboard");
 }

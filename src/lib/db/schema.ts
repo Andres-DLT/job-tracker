@@ -1,6 +1,7 @@
 import {
   date,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -106,6 +107,13 @@ export const reminders = pgTable(
     index("reminders_pending_idx").on(t.sentAt, t.dueOn),
   ],
 );
+
+// Contadores de intentos de acceso por email y por IP (ventana fija).
+export const authAttempts = pgTable("auth_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+});
 
 export type User = typeof users.$inferSelect;
 export type Application = typeof applications.$inferSelect;
