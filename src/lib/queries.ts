@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { applications, reminders, statusChanges } from "@/lib/db/schema";
 import { addDaysISO, todayISO } from "@/lib/dates";
@@ -9,9 +9,11 @@ import { isUuid } from "@/lib/utils";
 
 // Todas las consultas reciben el userId de la sesión y filtran por él.
 
+// Drizzle omite el nombre de tabla en un SELECT simple. Sin él, "id" sería el del recordatorio.
 const nextReminderSql = sql<string | null>`(
   select min(${reminders.dueOn}) from ${reminders}
-  where ${reminders.applicationId} = ${applications.id} and ${reminders.sentAt} is null
+  where ${reminders.applicationId} = ${applications}.${sql.identifier(applications.id.name)}
+    and ${reminders.sentAt} is null
 )`;
 
 export async function listApplications(
@@ -78,7 +80,7 @@ export async function getDashboard(userId: string) {
       .where(eq(applications.userId, userId))
       .groupBy(applications.status),
 
-    // Postulaciones que en algún momento recibieron respuesta (entrevista, oferta o rechazo).
+    // Solo las enviadas cuentan tanto en el numerador como en el denominador de la tasa.
     db
       .select({ total: sql<number>`count(distinct ${statusChanges.applicationId})`.mapWith(Number) })
       .from(statusChanges)
@@ -86,6 +88,7 @@ export async function getDashboard(userId: string) {
       .where(
         and(
           eq(applications.userId, userId),
+          ne(applications.status, "wishlist"),
           inArray(statusChanges.toStatus, ["interviewing", "offer", "rejected"]),
         ),
       ),
