@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   const active = byStatus.applied + byStatus.interviewing;
 
   const stats = [
-    { label: "Postulaciones", value: total, hint: `${data.sent} enviadas` },
+    { label: "Postulaciones", value: total, hint: data.sent === 1 ? "1 enviada" : `${data.sent} enviadas` },
     { label: "En curso", value: active, hint: "Postulado + entrevistas" },
     { label: "Entrevistas", value: byStatus.interviewing, hint: "Procesos abiertos" },
     {
