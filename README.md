@@ -1,10 +1,10 @@
-# Job Tracker: rastreador de postulaciones de empleo
+# Job Tracker · Seguimiento de candidaturas
 
-Aplicación full-stack para organizar una búsqueda de empleo. Registras cada postulación, sigues su estado en un tablero kanban y programas recordatorios que llegan por email.
+Al buscar empleo, una vacante guardada, una solicitud enviada y una entrevista requieren acciones distintas. Job Tracker registra cada transición y reúne el tablero, el historial y la próxima fecha de seguimiento. Así puedes contestar dos preguntas desde el resumen. **¿Qué empresas respondieron y a quién conviene escribir hoy?**
 
 **Stack:** Next.js 16 (App Router, Server Actions) · PostgreSQL + Drizzle ORM · Resend · Tailwind CSS 4 · Vercel
 
-**Demo:** https://job-tracker-gilt-chi.vercel.app
+[Abrir Job Tracker](https://job-tracker-gilt-chi.vercel.app) · [Consultas del panel](src/lib/queries.ts) · [Pruebas de integración](tests/queries.test.ts)
 
 ![Resumen](docs/dashboard.png)
 
@@ -23,7 +23,35 @@ Aplicación full-stack para organizar una búsqueda de empleo. Registras cada po
 | --- | --- | --- |
 | ![Tablero](docs/tablero.png) | ![Ficha](docs/detalle.png) | ![Email](docs/email.png) |
 
+## Cómo verificar la tasa de respuesta
+
+Con una cuenta vacía, registra dos candidaturas ficticias, A y B. Sigue esta secuencia y vuelve al resumen después de cada cambio.
+
+| Estado de A | Estado de B | Enviadas | Con respuesta | Tasa esperada |
+| --- | --- | ---: | ---: | ---: |
+| Postulado | Postulado | 2 | 0 | 0 % |
+| Postulado | Entrevistas | 2 | 1 | 50 % |
+| Postulado | Por postular | 1 | 0 | 0 % |
+
+Una candidatura cuenta una sola vez si su historial incluye **Entrevistas**, **Oferta** o **Rechazado**. Al volver a **Por postular** queda fuera de ambos conteos, aunque conserve su historial. Sin candidaturas enviadas, la consulta devuelve `null`.
+
+Programa dos recordatorios futuros para A. La tarjeta y la lista deben mostrar la fecha pendiente más temprana, mientras que B sigue sin fecha. El [test de regresión](tests/queries.test.ts) también comprueba que un aviso ya enviado quede fuera del cálculo.
+
 ## Arquitectura
+
+```mermaid
+flowchart LR
+  UI["Tablero y lista"] --> ACT["Server Actions y validación"]
+  ACT --> DB[("PostgreSQL")]
+  DB --> Q["Consultas por usuario"]
+  Q --> UI
+  CR["Vercel Cron"] --> API["Ruta autenticada"]
+  API --> R["Agrupar avisos por usuario"]
+  R <--> DB
+  R --> MAIL["Resend"]
+```
+
+El [cron diario](vercel.json) llama a la [ruta de recordatorios](src/app/api/cron/reminders/route.ts). El [proceso de envío](src/lib/reminders.ts) se ejecuta aunque el navegador esté cerrado. Ver una fecha en el tablero comprueba la programación. Para verificar la entrega también hacen falta el cron configurado, un remitente autorizado y una bandeja de prueba.
 
 ```
 src/
@@ -45,14 +73,14 @@ drizzle/                Migraciones SQL
 vercel.json             Programación del cron
 ```
 
-**Modelo de datos:** `users` → `applications` → `status_changes` (historial) y `reminders`. Además está `sessions`. Todas las claves foráneas usan `ON DELETE CASCADE`.
+El [esquema de Drizzle](src/lib/db/schema.ts) relaciona `users` → `applications` → `status_changes` y `reminders`. `sessions` conserva las sesiones y `auth_attempts` contabiliza los intentos de acceso. Las claves foráneas usan `ON DELETE CASCADE`.
 
 **Decisiones de diseño:**
 
 - **Seguridad:** cada Server Action vuelve a validar la sesión y filtra por `user_id`. El cliente nunca decide de quién son los datos. Una postulación de otro usuario devuelve 404.
-- **Sesiones:** en la cookie va un token aleatorio de 256 bits. En la base de datos solo se guarda su SHA-256, así que una filtración de la tabla no permite suplantar a nadie. La sesión dura 30 días y se renueva con el uso.
+- **Sesiones:** en la cookie va un token aleatorio de 256 bits. En la base de datos solo se guarda su SHA-256, lo que evita almacenar el token en claro. La sesión dura 30 días y se renueva con el uso.
 - **Login:** el mensaje de error es el mismo exista o no el email, y siempre se compara un hash para que el tiempo de respuesta no revele qué cuentas existen.
-- **Recordatorios sin duplicados:** antes de enviar, cada lote se reclama de forma atómica (`UPDATE … WHERE sent_at IS NULL RETURNING`). Dos ejecuciones simultáneas del cron no envían el mismo correo. Si Resend falla, el lote se libera y se reintenta en la siguiente ejecución. También se envía un `idempotencyKey` a Resend.
+- **Control de envíos concurrentes.** antes de enviar, cada lote se reclama de forma atómica (`UPDATE … WHERE sent_at IS NULL RETURNING`). Dos ejecuciones simultáneas del cron no envían el mismo correo. Si Resend falla, el lote se libera y se reintenta en la siguiente ejecución. También se envía un `idempotencyKey` a Resend.
 - **Fechas:** las fechas de calendario se guardan como `date`, sin zona horaria. "Hoy" se calcula con `APP_TIMEZONE`, igual en la web y en el cron.
 
 ## Desarrollo local
@@ -60,7 +88,7 @@ vercel.json             Programación del cron
 Requisitos: Node.js 22+ y PostgreSQL 14+ (o Docker).
 
 ```bash
-npm install
+npm ci
 cp .env.example .env        # ajusta DATABASE_URL
 ```
 
@@ -88,10 +116,12 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` / `npm start` | Build y servidor de producción |
 | `npm run lint` / `npm run typecheck` | ESLint y TypeScript |
-| `npm test` | Pruebas de validación y fechas; con `DATABASE_URL` también las del límite de intentos |
+| `npm test` | Validación y fechas. Con `DATABASE_URL` también se prueban el límite de intentos y las consultas del panel |
 | `npm run db:generate` | Genera una migración a partir de `src/lib/db/schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones pendientes |
 | `npm run db:studio` | Explorador visual de la base de datos |
+
+Para ejecutar las pruebas de integración usa una base de datos de prueba, aplica `npm run db:migrate` y exporta `DATABASE_URL` en la terminal donde lanzas `npm test`. Sin esa variable se omiten los casos que necesitan Postgres.
 
 ## Despliegue (Vercel + Neon + Resend)
 
