@@ -1,5 +1,7 @@
 # Job Tracker · Seguimiento de candidaturas
 
+[Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de job-tracker](https://andres-dlt.github.io/?lang=es&q=job-tracker)
+
 Al buscar empleo, una vacante guardada, una solicitud enviada y una entrevista requieren acciones distintas. Job Tracker registra cada transición y reúne el tablero, el historial y la próxima fecha de seguimiento. Así puedes contestar dos preguntas desde el resumen. **¿Qué empresas respondieron y a quién conviene escribir hoy?**
 
 **Stack:** Next.js 16 (App Router, Server Actions) · PostgreSQL + Drizzle ORM · Resend · Tailwind CSS 4 · Vercel
@@ -7,6 +9,10 @@ Al buscar empleo, una vacante guardada, una solicitud enviada y una entrevista r
 [Abrir Job Tracker](https://job-tracker-gilt-chi.vercel.app) · [Consultas del panel](src/lib/queries.ts) · [Pruebas de integración](tests/queries.test.ts)
 
 ![Resumen](docs/dashboard.png)
+
+## Guía del código
+
+Para seguir una candidatura, empieza por [`src/actions/applications.ts`](src/actions/applications.ts) y revisa los recordatorios en [`src/actions/reminders.ts`](src/actions/reminders.ts). Si cambia el modelo de datos, contrasta las migraciones de [`drizzle/`](drizzle/) con los casos de [`tests/`](tests/).
 
 ## Funcionalidades
 
