@@ -1,6 +1,8 @@
 # Job Tracker · Seguimiento de candidaturas
 
-[Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de job-tracker](https://andres-dlt.github.io/?lang=es&q=job-tracker)
+**[Ver Job Tracker](https://job-tracker-gilt-chi.vercel.app)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=job-tracker)
+
+Puedes visitar la portada sin cuenta. Para guardar datos, inicia sesión o crea una cuenta. Registra una vacante y pásala de pendiente a enviada. El historial conserva las transiciones para distinguir las ofertas que te interesan de aquellas para las que ya esperas respuesta.
 
 [Código](#guía-del-código) · [Inicio local](#desarrollo-local) · [Cómo verificar la tasa de respuesta](#cómo-verificar-la-tasa-de-respuesta) · [Seguridad](#seguridad)
 
@@ -8,7 +10,7 @@ Al buscar empleo, una vacante guardada, una solicitud enviada y una entrevista r
 
 **Stack:** Next.js 16 (App Router, Server Actions) · PostgreSQL + Drizzle ORM · Resend · Tailwind CSS 4 · Vercel
 
-[Abrir Job Tracker](https://job-tracker-gilt-chi.vercel.app) · [Consultas del panel](src/lib/queries.ts) · [Pruebas de integración](tests/queries.test.ts)
+[Consultas del panel](src/lib/queries.ts) · [Pruebas de integración](tests/queries.test.ts)
 
 ![Resumen](docs/dashboard.png)
 
