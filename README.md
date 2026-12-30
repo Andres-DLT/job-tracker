@@ -1,6 +1,6 @@
 # Job Tracker · Seguimiento de candidaturas
 
-**[Ver Job Tracker](https://job-tracker-gilt-chi.vercel.app)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=job-tracker)
+**[Ver Job Tracker](https://job-tracker-gilt-chi.vercel.app)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=job-tracker) · [English guide](README.en.md)
 
 Puedes visitar la portada sin cuenta. Para guardar datos, inicia sesión o crea una cuenta. Registra una vacante y pásala de pendiente a enviada. El historial conserva las transiciones para distinguir las ofertas que te interesan de aquellas para las que ya esperas respuesta.
 
